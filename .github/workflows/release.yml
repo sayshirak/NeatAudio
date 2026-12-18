@@ -1,0 +1,109 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          fi
+          echo "ANDROID_HOME=$SDK"
+          ls "$SDK/platforms" || true
+
+      - name: Build and test
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleDebug --no-daemon --stacktrace
+
+      - name: Package APK
+        id: package
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME}"
+          else
+            VERSION="v1.0.5"
+          fi
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/NeatAudio-${VERSION}-debug.apk"
+          (cd dist && sha256sum "NeatAudio-${VERSION}-debug.apk" > SHA256SUMS.txt)
+          SHA256="$(awk '{print $1}' dist/SHA256SUMS.txt)"
+          {
+            echo "version=${VERSION}"
+            echo "apk=NeatAudio-${VERSION}-debug.apk"
+            echo "sha256=${SHA256}"
+          } >> "$GITHUB_OUTPUT"
+          ls -l dist
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeatAudio-${{ steps.package.outputs.version }}-debug
+          path: dist/
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "${{ github.ref_name }} — 净听 / NeatAudio"
+          files: |
+            dist/NeatAudio-*.apk
+            dist/SHA256SUMS.txt
+          body: |
+            ## 净听 / NeatAudio ${{ steps.package.outputs.version }}
+
+            ### 简体中文
+
+            本地离线音乐播放器，适用于 Android 8.0 及以上设备。
+
+            - **完全离线**：不申请 `INTERNET` 权限，无账号、无云曲库。
+            - **高精度解码**：基于 AndroidX Media3 与 FFmpeg 解码库，支持 FLAC、APE、ALAC、MP3、AAC、WAV、OGG、Opus 等格式，并支持 CUE 分轨。
+            - **音效**：10 段浮点均衡器（20 个内置预设，可保存自定义预设）和 15 种环境混响。
+            - **10 套主题**，界面支持简体中文 / English 切换。
+
+            **安装包 / APK**：`${{ steps.package.outputs.apk }}`（调试签名的 debug 构建）
+            **SHA-256**：`${{ steps.package.outputs.sha256 }}`
+
+            许可证：GPL-3.0
+
+            ---
+
+            ### English
+
+            A local, offline music player for Android 8.0 and later.
+
+            - **Fully offline**: does not request the `INTERNET` permission; no account, no cloud library.
+            - **High-precision decoding**: AndroidX Media3 with the FFmpeg decoder for FLAC, APE, ALAC, MP3, AAC, WAV, OGG, Opus and more, plus CUE sheet splitting.
+            - **Audio effects**: 10-band floating-point equalizer (20 built-in presets, savable custom presets) and 15 environment reverbs.
+            - **10 themes** and a bilingual Simplified Chinese / English interface.
+
+            **APK**: `${{ steps.package.outputs.apk }}` (debug-signed build)
+            **SHA-256**: `${{ steps.package.outputs.sha256 }}`
+
+            License: GPL-3.0
