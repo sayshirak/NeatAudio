@@ -4,7 +4,7 @@
 
 一款面向 Android 8.0 及以上设备的纯离线、高音质本地音乐播放器。它只播放你授权的本地文件夹中的音乐，不需要账号，也不连接网络。
 
-- **最新版本：** [GitHub Releases](https://github.com/sayshirak/NeatAudio/releases/latest)（当前已发布 **v1.0.5**）
+- **最新版本：** [GitHub Releases](https://github.com/sayshirak/NeatAudio/releases/latest)（当前已发布 **v1.0.6**）
 - **开源协议：** **GPL-3.0**（见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)）
 - **隐私说明：** [`PRIVACY.md`](PRIVACY.md)
 
