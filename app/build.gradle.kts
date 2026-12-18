@@ -66,24 +66,52 @@ val verifyFfmpegApeDecoder = tasks.register("verifyFfmpegApeDecoder") {
 tasks.matching { it.name == "preBuild" || (it.name.startsWith("merge") && it.name.contains("Jni")) }
     .configureEach { dependsOn(verifyFfmpegApeDecoder) }
 
+// Optional release signing. Used only when all four environment variables are set and non-empty
+// (for example in GitHub Actions with the maintainer's keystore). When they are absent, such as on
+// the F-Droid build server, the release build stays unsigned and produces app-release-unsigned.apk.
+val releaseKeystorePath = System.getenv("NEATAUDIO_KEYSTORE_PATH")
+val releaseKeystorePassword = System.getenv("NEATAUDIO_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("NEATAUDIO_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("NEATAUDIO_KEY_PASSWORD")
+val hasReleaseSigning = listOf(
+    releaseKeystorePath,
+    releaseKeystorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword,
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "app.offline.player"
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "app.offline.player"
+        applicationId = "io.github.sayshirak.neataudio"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.0.5"
+        versionCode = 7
+        versionName = "1.0.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            isDebuggable = false
+            // Keep R8 shrinking off: the current rules only cover the FFmpeg JNI bridge.
             isMinifyEnabled = false
+            signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else null
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

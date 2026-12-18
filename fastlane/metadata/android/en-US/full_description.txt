@@ -1,0 +1,23 @@
+NeatAudio is a local music player for Android 8.0 and later. It plays music from folders you choose, needs no account, and does not connect to the network.
+
+Features
+
+* Fully offline. The app does not request the INTERNET permission, and the manifest removes that permission if a library tries to add it. There is no account, cloud library, online lyrics, tracking, or ads.
+
+* High-precision decoding. Playback uses AndroidX Media3 together with the FFmpeg audio decoder from Jellyfin, supporting FLAC, APE, ALAC, MP3, AAC, WAV, OGG, Opus and other common formats. APE files are demuxed by the app's own extractor and then decoded by FFmpeg.
+
+* CUE sheets. Whole-album images can be split into individual tracks. CUE text is detected automatically as UTF-8 or GBK/GB18030.
+
+* Audio effects. A 10-band floating-point equalizer (31 Hz to 16 kHz, -12 dB to +12 dB per band) with 20 built-in presets and savable custom presets, plus 15 environment reverbs. The equalizer and reverb are off by default; when both are off, audio passes through unchanged.
+
+* 10 themes, from light and minimal to deep dark color schemes.
+
+* Chinese and English interface. Simplified Chinese is the default; you can switch to English in Settings without stopping the current song.
+
+* Library. Choose folders with the system folder picker and the app indexes them on the device. Search, multi-select, playlists, and a play queue are included.
+
+* Background playback with a media notification and lock-screen controls.
+
+Your library index, playlists, and settings stay on your device. Automatic Android backup is disabled.
+
+NeatAudio is free software released under the GNU General Public License v3.0.

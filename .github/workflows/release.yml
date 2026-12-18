@@ -34,36 +34,86 @@ jobs:
           echo "ANDROID_HOME=$SDK"
           ls "$SDK/platforms" || true
 
+      - name: Check release signing secrets
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.NEATAUDIO_KEYSTORE_BASE64 }}
+          KS_PASSWORD: ${{ secrets.NEATAUDIO_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.NEATAUDIO_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.NEATAUDIO_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KS_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            KEYSTORE="$RUNNER_TEMP/neataudio-release.keystore"
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+            {
+              echo "NEATAUDIO_KEYSTORE_PATH=$KEYSTORE"
+              echo "NEATAUDIO_KEYSTORE_PASSWORD=$KS_PASSWORD"
+              echo "NEATAUDIO_KEY_ALIAS=$KEY_ALIAS"
+              echo "NEATAUDIO_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Release signing: keystore secrets are configured. assembleRelease will produce a SIGNED release APK."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing: keystore secrets are not configured. assembleRelease will produce an UNSIGNED release APK (app-release-unsigned.apk), and a debug APK will be built as the installable download."
+          fi
+
       - name: Build and test
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleDebug --no-daemon --stacktrace
+          ./gradlew testDebugUnitTest assembleRelease --no-daemon --stacktrace
 
-      - name: Package APK
+      - name: Build debug APK (no release keystore configured)
+        if: steps.signing.outputs.signed != 'true'
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Package APKs
         id: package
         shell: bash
         run: |
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             VERSION="${GITHUB_REF_NAME}"
           else
-            VERSION="v1.0.5"
+            VERSION="v$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n1)"
           fi
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/NeatAudio-${VERSION}-debug.apk"
-          (cd dist && sha256sum "NeatAudio-${VERSION}-debug.apk" > SHA256SUMS.txt)
-          SHA256="$(awk '{print $1}' dist/SHA256SUMS.txt)"
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            test -f app/build/outputs/apk/release/app-release.apk
+            cp app/build/outputs/apk/release/app-release.apk "dist/NeatAudio-${VERSION}-release.apk"
+            PRIMARY="NeatAudio-${VERSION}-release.apk"
+            KIND_ZH="使用发布密钥签名的 release 构建"
+            KIND_EN="release build signed with the release key"
+            echo "Result: SIGNED release APK -> dist/${PRIMARY}"
+          else
+            test -f app/build/outputs/apk/release/app-release-unsigned.apk
+            cp app/build/outputs/apk/release/app-release-unsigned.apk "dist/NeatAudio-${VERSION}-release-unsigned.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "dist/NeatAudio-${VERSION}-debug.apk"
+            PRIMARY="NeatAudio-${VERSION}-debug.apk"
+            KIND_ZH="调试签名的 debug 构建（release 构建未签名，不能直接安装）"
+            KIND_EN="debug-signed build (the release build is unsigned and cannot be installed directly)"
+            echo "Result: UNSIGNED release APK -> dist/NeatAudio-${VERSION}-release-unsigned.apk"
+            echo "Result: debug APK (installable) -> dist/${PRIMARY}"
+          fi
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          SHA256="$(sha256sum "dist/${PRIMARY}" | awk '{print $1}')"
           {
             echo "version=${VERSION}"
-            echo "apk=NeatAudio-${VERSION}-debug.apk"
+            echo "apk=${PRIMARY}"
             echo "sha256=${SHA256}"
+            echo "kind_zh=${KIND_ZH}"
+            echo "kind_en=${KIND_EN}"
           } >> "$GITHUB_OUTPUT"
           ls -l dist
           cat dist/SHA256SUMS.txt
 
-      - name: Upload APK as workflow artifact
+      - name: Remove temporary keystore
+        if: always() && steps.signing.outputs.signed == 'true'
+        run: rm -f "$RUNNER_TEMP/neataudio-release.keystore"
+
+      - name: Upload APKs as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NeatAudio-${{ steps.package.outputs.version }}-debug
+          name: NeatAudio-${{ steps.package.outputs.version }}
           path: dist/
           if-no-files-found: error
 
@@ -87,7 +137,7 @@ jobs:
             - **音效**：10 段浮点均衡器（20 个内置预设，可保存自定义预设）和 15 种环境混响。
             - **10 套主题**，界面支持简体中文 / English 切换。
 
-            **安装包 / APK**：`${{ steps.package.outputs.apk }}`（调试签名的 debug 构建）
+            **安装包 / APK**：`${{ steps.package.outputs.apk }}`（${{ steps.package.outputs.kind_zh }}）
             **SHA-256**：`${{ steps.package.outputs.sha256 }}`
 
             许可证：GPL-3.0
@@ -103,7 +153,7 @@ jobs:
             - **Audio effects**: 10-band floating-point equalizer (20 built-in presets, savable custom presets) and 15 environment reverbs.
             - **10 themes** and a bilingual Simplified Chinese / English interface.
 
-            **APK**: `${{ steps.package.outputs.apk }}` (debug-signed build)
+            **APK**: `${{ steps.package.outputs.apk }}` (${{ steps.package.outputs.kind_en }})
             **SHA-256**: `${{ steps.package.outputs.sha256 }}`
 
             License: GPL-3.0

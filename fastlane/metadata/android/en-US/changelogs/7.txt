@@ -1,0 +1,3 @@
+* New application ID: io.github.sayshirak.neataudio. This installs as a separate app next to earlier debug builds that used app.offline.player.
+* Added an optional release signing setup and F-Droid / IzzyOnDroid store metadata.
+* No changes to playback or audio features.
