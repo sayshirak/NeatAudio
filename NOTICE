@@ -1,0 +1,27 @@
+净听 / NeatAudio
+Copyright 2026
+
+This program is free software under the GNU General Public License version 3
+(or, at your option, any later version). See LICENSE for the full text.
+
+The combined application is GPL-3.0 because it includes libffmpegJNI from
+Jellyfin's media3-ffmpeg-decoder 1.9.0+1, which is licensed under GPL-3.0.
+That native library is built with the Monkey's Audio ("ape") decoder enabled,
+along with FLAC, ALAC, AAC, MP3, Vorbis, Opus and other audio decoders.
+It does not include libavformat; APE packets are demuxed by this application's
+own extractor.
+
+Corresponding source for the native library:
+https://github.com/jellyfin/jellyfin-androidx-media
+tag media3-ffmpeg-decoder-1.9.0+1
+
+The Media3 FFmpeg Java bindings originated in AndroidX Media (Apache-2.0) and
+are modified in this repository so audio/ape is mapped onto the ape decoder
+and the 6-byte APE extradata block is passed through. Those modified files
+remain under the Apache License 2.0. The combined binary is distributed under
+GPL-3.0.
+
+AndroidX Media3, Jetpack Compose, Room, and the other AndroidX libraries used
+by this application are licensed under the Apache License, Version 2.0.
+
+This application does not use the network, an account, or a cloud library.
