@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -1214,7 +1215,9 @@ private fun NowPlayingPage(viewModel: PlayerViewModel) {
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = viewModel::cycleMode) { Text(modeLabel(player.mode, s)) }
-            TextButton(onClick = viewModel::previous) { Text(s.previous) }
+            IconButton(onClick = viewModel::previous, modifier = Modifier.size(56.dp)) {
+                Icon(Icons.Filled.SkipPrevious, contentDescription = s.previous)
+            }
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(72.dp), onClick = viewModel::toggle) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
