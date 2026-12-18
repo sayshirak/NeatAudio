@@ -20,7 +20,7 @@ A local, offline music player for Android.
 
 从 [GitHub Releases](https://github.com/sayshirak/NeatAudio/releases/latest) 下载最新版本的安装包（当前为 `NeatAudio-v1.0.5-debug.apk`），传到手机后点击安装即可，适用于 Android 8.0 及以上设备。这是调试签名的 debug 构建；如果系统提示需要允许安装未知来源应用，请按提示允许。也可以按下文「构建」一节从源码自行构建。
 
-净听是一款面向 Android 8.0 及以上设备的本地音乐播放器，已在荣耀 100 / MagicOS 上使用。它只播放你授权的文件夹里的音乐，不需要账号，也不连接网络。
+净听是一款面向 Android 8.0 及以上设备的本地音乐播放器。它只播放你授权的文件夹里的音乐，不需要账号，也不连接网络。
 
 ### 主要功能
 
@@ -31,16 +31,6 @@ A local, offline music player for Android.
 - **10 套主题。** 经典网易红白、QQ 清新绿白、Spotify 深邃黑绿、纯净极简白、暗夜网易黑红、深海午夜蓝、石墨雅灰、莫兰迪雾蓝、森林墨绿、优雅暮紫。
 - **中英文切换。** 默认简体中文，可在设置中切换为 English。切换语言不会中断正在播放的歌曲。
 - **曲库。** 通过系统文件夹选择器授权目录，本地建立索引。支持搜索、多选、歌单和播放队列。
-
-### 荣耀 MagicOS 后台保活
-
-MagicOS 可能在锁屏或后台时结束播放。请在系统设置中允许净听继续运行：
-
-1. 打开 **设置 → 电池 → 应用启动管理**，找到 **净听**，关闭 **自动管理**，并打开 **允许自启动**、**允许后台活动**、**允许关联启动**。
-2. 打开最近任务，下拉净听的卡片并锁定。
-3. 关闭对净听的电池优化，这样熄屏后仍能把一首歌听完。
-
-应用内 **设置 → 后台保活** 提供同样的说明，并可打开系统的电池优化页面。
 
 ### 构建
 
@@ -73,7 +63,7 @@ MagicOS 可能在锁屏或后台时结束播放。请在系统设置中允许净
 
 Download the latest release APK (currently `NeatAudio-v1.0.5-debug.apk`) from [GitHub Releases](https://github.com/sayshirak/NeatAudio/releases/latest), copy it to your phone, and tap it to install. It runs on Android 8.0 and later. This is a debug-signed build; if Android asks you to allow installs from unknown sources, allow it. You can also build it yourself from source; see **Build** below.
 
-NeatAudio is a local music player for Android 8.0 and later, used on the Honor 100 / MagicOS. It plays music from folders you grant. It does not use an account and does not connect to the network.
+NeatAudio is a local music player for Android 8.0 and later. It plays music from folders you grant. It does not use an account and does not connect to the network.
 
 ### Features
 
@@ -84,16 +74,6 @@ NeatAudio is a local music player for Android 8.0 and later, used on the Honor 1
 - **10 themes.** Classic red and white, fresh green and white, deep black and green, minimal white, dark red and black, midnight blue, graphite, mist blue, forest, and dusk purple.
 - **Chinese and English.** The default language is Simplified Chinese. Settings can switch the interface to English without stopping the current song.
 - **Library.** Folders are granted with the system folder picker and indexed on the device. Search, multi-select, playlists, and a play queue are included.
-
-### Honor MagicOS background keep-alive
-
-MagicOS may stop playback when the screen is locked or the app is in the background. Allow NeatAudio to keep running:
-
-1. Open **Settings → Battery → App launch**, find **NeatAudio**, turn off **Manage automatically**, then turn on **Auto-launch**, **Run in background**, and **Associated launch**.
-2. Open recent apps, pull down the NeatAudio card, and lock it.
-3. Turn off battery optimization for NeatAudio so a song can finish with the screen off.
-
-The same steps are in the app under **Settings → Background Playback**, which can also open the system battery-optimization screen.
 
 ### Build
 
