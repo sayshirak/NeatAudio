@@ -7,9 +7,18 @@ A local, offline music player for Android.
 许可证 / License: **GPL-3.0**（见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)）  
 隐私说明 / Privacy: [`PRIVACY.md`](PRIVACY.md)
 
+## 下载安装 / Download
+
+- 最新安装包 / Latest APK: [GitHub Releases](https://github.com/sayshirak/NeatAudio/releases/latest)
+- 当前安装包 / Current APK: `NeatAudio-v1.0.5-debug.apk`（调试签名的 debug 构建，适用于 Android 8.0 及以上 / a debug-signed build for Android 8.0 and later）
+
 ---
 
 ## 简体中文
+
+### 下载安装
+
+从 [GitHub Releases](https://github.com/sayshirak/NeatAudio/releases/latest) 下载最新版本的安装包（当前为 `NeatAudio-v1.0.5-debug.apk`），传到手机后点击安装即可，适用于 Android 8.0 及以上设备。这是调试签名的 debug 构建；如果系统提示需要允许安装未知来源应用，请按提示允许。也可以按下文「构建」一节从源码自行构建。
 
 净听是一款面向 Android 8.0 及以上设备的本地音乐播放器，已在荣耀 100 / MagicOS 上使用。它只播放你授权的文件夹里的音乐，不需要账号，也不连接网络。
 
@@ -59,6 +68,10 @@ MagicOS 可能在锁屏或后台时结束播放。请在系统设置中允许净
 ---
 
 ## English
+
+### Download
+
+Download the latest release APK (currently `NeatAudio-v1.0.5-debug.apk`) from [GitHub Releases](https://github.com/sayshirak/NeatAudio/releases/latest), copy it to your phone, and tap it to install. It runs on Android 8.0 and later. This is a debug-signed build; if Android asks you to allow installs from unknown sources, allow it. You can also build it yourself from source; see **Build** below.
 
 NeatAudio is a local music player for Android 8.0 and later, used on the Honor 100 / MagicOS. It plays music from folders you grant. It does not use an account and does not connect to the network.
 
