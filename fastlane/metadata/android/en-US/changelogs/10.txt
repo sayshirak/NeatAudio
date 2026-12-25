@@ -1,0 +1,1 @@
+* Now Playing: tracks without embedded album art show a switchable fallback cover. Choose Spinning Vinyl, Minimalist Soundwave, or Flowing Gradient Glow in Settings. The selection is saved.
