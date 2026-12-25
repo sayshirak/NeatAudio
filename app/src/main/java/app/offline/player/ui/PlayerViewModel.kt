@@ -385,6 +385,8 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     fun previous() = playback.previous()
     fun seekTo(positionMs: Long) = playback.seekTo(positionMs)
     fun seekQueue(index: Int) = playback.seekToQueue(index)
+    fun removeFromQueue(index: Int) = playback.removeFromQueue(index)
+    fun moveQueueItem(fromIndex: Int, toIndex: Int) = playback.moveQueueItem(fromIndex, toIndex)
     fun cycleMode() = playback.cycleMode()
 
     fun addFolder(uri: Uri) {

@@ -1,22 +1,43 @@
 package app.offline.player.playback
 
+import android.os.Bundle
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import app.offline.player.data.TrackEntity
+import java.util.concurrent.atomic.AtomicLong
+
+internal const val QUEUE_UID_EXTRA = "neataudio.queue_uid"
+
+private val queueUidSeq = AtomicLong(1L)
+
+internal fun nextQueueUid(): Long = queueUidSeq.getAndIncrement()
+
+internal fun MediaItem.queueUid(): Long {
+    val fromMetadata = mediaMetadata.extras?.getLong(QUEUE_UID_EXTRA, 0L) ?: 0L
+    if (fromMetadata != 0L) return fromMetadata
+    return requestMetadata.extras?.getLong(QUEUE_UID_EXTRA, 0L) ?: 0L
+}
 
 fun TrackEntity.toMediaItem(): MediaItem {
+    val extras = Bundle().apply { putLong(QUEUE_UID_EXTRA, nextQueueUid()) }
     val metadata = MediaMetadata.Builder()
         .setTitle(title)
         .setArtist(artist.ifBlank { null })
         .setAlbumTitle(album.ifBlank { null })
         .setTrackNumber(trackNumber.takeIf { it > 0 })
         .setIsPlayable(!missing)
+        .setExtras(extras)
         .build()
     val builder = MediaItem.Builder()
         .setMediaId(id.toString())
         .setUri(sourceUri)
         .setMediaMetadata(metadata)
+        .setRequestMetadata(
+            MediaItem.RequestMetadata.Builder()
+                .setExtras(Bundle(extras))
+                .build(),
+        )
     if (cueStartMs != null) {
         val clip = MediaItem.ClippingConfiguration.Builder()
             .setStartPositionMs(cueStartMs.coerceAtLeast(0))

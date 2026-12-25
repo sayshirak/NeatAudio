@@ -199,6 +199,10 @@ class PlaybackService : MediaSessionService() {
 
     private fun readQueue(player: Player): SavedQueue? {
         val timeline = player.currentTimeline
+        val mode = PlayMode.fromPlayer(player.shuffleModeEnabled, player.repeatMode)
+        if (player.mediaItemCount == 0 && timeline.windowCount == 0) {
+            return SavedQueue(ids = emptyList(), index = 0, positionMs = 0, mode = mode.name)
+        }
         if (timeline.windowCount == 0) return latest
         val window = Timeline.Window()
         val ids = ArrayList<Long>(timeline.windowCount)
@@ -210,7 +214,6 @@ class PlaybackService : MediaSessionService() {
         if (ids.isEmpty()) return latest
         val index = player.currentMediaItemIndex.let { if (it in ids.indices) it else 0 }
         val position = player.currentPosition.let { if (it < 0) 0L else it }
-        val mode = PlayMode.fromPlayer(player.shuffleModeEnabled, player.repeatMode)
         return SavedQueue(ids = ids, index = index, positionMs = position, mode = mode.name)
     }
 
