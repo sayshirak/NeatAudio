@@ -23,7 +23,10 @@ data class QueueRow(
     val mediaId: String,
     val title: String,
     val artist: String,
-)
+    val queueUid: Long = 0L,
+) {
+    fun lazyKey(index: Int): Any = if (queueUid != 0L) queueUid else "fallback-$index-$mediaId"
+}
 
 data class PlayerUiState(
     val connected: Boolean = false,
@@ -123,6 +126,29 @@ class PlaybackController(context: Context) {
         current.play()
     }
 
+    fun removeFromQueue(index: Int) {
+        val current = controller ?: return
+        if (index !in 0 until current.mediaItemCount) return
+        val playWhenReady = current.playWhenReady
+        current.removeMediaItem(index)
+        if (current.mediaItemCount == 0) {
+            current.playWhenReady = false
+            current.stop()
+            current.clearMediaItems()
+        } else {
+            current.playWhenReady = playWhenReady
+        }
+        publish(current, full = true)
+    }
+
+    fun moveQueueItem(fromIndex: Int, toIndex: Int) {
+        val current = controller ?: return
+        val count = current.mediaItemCount
+        if (fromIndex !in 0 until count || toIndex !in 0 until count || fromIndex == toIndex) return
+        current.moveMediaItem(fromIndex, toIndex)
+        publish(current, full = true)
+    }
+
     fun cycleMode() {
         val current = controller ?: return
         val next = PlayMode.fromPlayer(current.shuffleModeEnabled, current.repeatMode).next()
@@ -155,6 +181,7 @@ class PlaybackController(context: Context) {
                         mediaId = window.mediaItem.mediaId,
                         title = metadata.title?.toString().orEmpty(),
                         artist = metadata.artist?.toString().orEmpty(),
+                        queueUid = window.mediaItem.queueUid(),
                     ),
                 )
             }

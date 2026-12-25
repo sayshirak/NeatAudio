@@ -1233,30 +1233,14 @@ private fun NowPlayingPage(viewModel: PlayerViewModel) {
             Spacer(Modifier.width(48.dp))
         }
         Text(s.queue, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
-        LazyColumn(Modifier.weight(1f)) {
-            itemsIndexed(player.queue, key = { index, row -> "$index-${row.mediaId}" }) { index, row ->
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.seekQueue(index) }
-                        .padding(vertical = 10.dp),
-                ) {
-                    Text(
-                        s.displayTitle(row.title),
-                        color = if (index == player.queueIndex) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        s.artistName(row.artist),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-        }
+        PlaybackQueueList(
+            queue = player.queue,
+            queueIndex = player.queueIndex,
+            onPlay = viewModel::seekQueue,
+            onRemove = viewModel::removeFromQueue,
+            onMove = viewModel::moveQueueItem,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

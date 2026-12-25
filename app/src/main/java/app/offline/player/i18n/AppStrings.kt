@@ -90,6 +90,8 @@ class AppStrings(
     val notPlaying: String get() = get("not_playing")
     val nowPlayingFallback: String get() = get("now_playing_fallback")
     val queue: String get() = get("queue")
+    val removeFromQueue: String get() = get("remove_from_queue")
+    val reorderQueue: String get() = get("reorder_queue")
     val simplifiedChinese: String get() = get("simplified_chinese")
     val english: String get() = get("english")
     val unknownArtist: String get() = get("unknown_artist")
@@ -305,6 +307,8 @@ class AppStrings(
                 "not_playing" to "未在播放",
                 "now_playing_fallback" to "正在播放",
                 "queue" to "播放队列",
+                "remove_from_queue" to "从队列中移除",
+                "reorder_queue" to "拖动以调整播放顺序",
                 "simplified_chinese" to "简体中文",
                 "english" to "English",
                 "unknown_artist" to "未知艺人",
@@ -518,6 +522,8 @@ class AppStrings(
                 "not_playing" to "Nothing playing",
                 "now_playing_fallback" to "Now playing",
                 "queue" to "Queue",
+                "remove_from_queue" to "Remove from queue",
+                "reorder_queue" to "Drag to reorder",
                 "simplified_chinese" to "简体中文",
                 "english" to "English",
                 "unknown_artist" to "Unknown Artist",
