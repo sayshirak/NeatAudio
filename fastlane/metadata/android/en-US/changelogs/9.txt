@@ -1,0 +1,2 @@
+* Mini player: added a previous-track button to the left of Play/Pause.
+* Now Playing: the playback queue now opens in a bottom sheet from the queue icon on the playback controls. Tap a track to play, tap × to remove, and drag ≡ to reorder.
