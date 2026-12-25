@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,6 +30,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -57,6 +59,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -1155,6 +1160,8 @@ private fun NowPlayingPage(viewModel: PlayerViewModel) {
     val art by viewModel.artwork.collectAsStateWithLifecycle()
     var dragging by remember { mutableStateOf(false) }
     var drag by remember { mutableStateOf(0f) }
+    var showQueue by remember { mutableStateOf(false) }
+    var queueDragging by remember { mutableStateOf(false) }
     val duration = player.durationMs.coerceAtLeast(track?.durationMs ?: 0L)
     val position = if (dragging) drag.toLong() else player.positionMs.coerceAtMost(duration.coerceAtLeast(1L))
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp)) {
@@ -1201,7 +1208,7 @@ private fun NowPlayingPage(viewModel: PlayerViewModel) {
         }
         Spacer(Modifier.height(12.dp))
         TechChips(track)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.weight(1f))
         androidx.compose.material3.Slider(
             value = position.toFloat().coerceIn(0f, duration.coerceAtLeast(1L).toFloat()),
             onValueChange = {
@@ -1235,17 +1242,59 @@ private fun NowPlayingPage(viewModel: PlayerViewModel) {
             IconButton(onClick = viewModel::next, modifier = Modifier.size(56.dp)) {
                 Icon(Icons.Filled.SkipNext, contentDescription = s.next)
             }
-            Spacer(Modifier.width(48.dp))
+            IconButton(onClick = { showQueue = true }, modifier = Modifier.size(56.dp)) {
+                Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = s.queue)
+            }
         }
-        Text(s.queue, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
-        PlaybackQueueList(
-            queue = player.queue,
-            queueIndex = player.queueIndex,
-            onPlay = viewModel::seekQueue,
-            onRemove = viewModel::removeFromQueue,
-            onMove = viewModel::moveQueueItem,
-            modifier = Modifier.weight(1f),
+        Spacer(Modifier.height(12.dp))
+    }
+    if (showQueue) {
+        val sheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+            confirmValueChange = { value ->
+                !(queueDragging && value == SheetValue.Hidden)
+            },
         )
+        ModalBottomSheet(
+            onDismissRequest = {
+                if (!queueDragging) {
+                    showQueue = false
+                }
+            },
+            sheetState = sheetState,
+            sheetGesturesEnabled = !queueDragging,
+        ) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.78f)
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 16.dp),
+            ) {
+                Text(
+                    s.queueWithCount(player.queue.size),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                if (player.queue.isEmpty()) {
+                    Text(
+                        s.nothingToPlay,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 16.dp),
+                    )
+                } else {
+                    PlaybackQueueList(
+                        queue = player.queue,
+                        queueIndex = player.queueIndex,
+                        onPlay = viewModel::seekQueue,
+                        onRemove = viewModel::removeFromQueue,
+                        onMove = viewModel::moveQueueItem,
+                        onDraggingChange = { queueDragging = it },
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                    )
+                }
+            }
+        }
     }
 }
 

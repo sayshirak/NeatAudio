@@ -2,7 +2,8 @@ package app.offline.player.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,12 +36,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.offline.player.playback.QueueRow
@@ -55,6 +63,7 @@ internal fun PlaybackQueueList(
     onRemove: (Int) -> Unit,
     onMove: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
+    onDraggingChange: (Boolean) -> Unit = {},
 ) {
     val s = LocalStrings.current
     val listState = rememberLazyListState()
@@ -65,15 +74,45 @@ internal fun PlaybackQueueList(
     var itemHeightPx by remember { mutableFloatStateOf(1f) }
     var dragging by remember { mutableStateOf(false) }
     val latestQueue = rememberUpdatedState(queue)
+    val latestOnDraggingChange = rememberUpdatedState(onDraggingChange)
+    val latestDragging = rememberUpdatedState(dragging)
     val dropIndex = if (dragging && dragFrom in queue.indices) {
         QueueRules.dropTarget(dragFrom, dragOffset, itemHeightPx, queue.lastIndex)
     } else {
         -1
     }
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                return if (latestDragging.value) available else Offset.Zero
+            }
+
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                return if (latestDragging.value) available else Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                return if (latestDragging.value) available else Velocity.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                return if (latestDragging.value) available else Velocity.Zero
+            }
+        }
+    }
+
+    fun setDragging(value: Boolean) {
+        dragging = value
+        latestOnDraggingChange.value(value)
+    }
 
     LaunchedEffect(queue) {
         if (dragging && draggingUid != 0L && queue.none { it.queueUid == draggingUid }) {
-            dragging = false
+            setDragging(false)
             draggingUid = 0L
             dragFrom = -1
             dragOffset = 0f
@@ -81,7 +120,7 @@ internal fun PlaybackQueueList(
     }
 
     LazyColumn(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(nestedScrollConnection),
         state = listState,
         userScrollEnabled = !dragging,
     ) {
@@ -159,64 +198,71 @@ internal fun PlaybackQueueList(
                         .size(40.dp)
                         .semantics { contentDescription = s.reorderQueue }
                         .pointerInput(row.queueUid, index) {
-                            detectDragGestures(
-                                onDragStart = {
-                                    val current = latestQueue.value
-                                    val start = if (row.queueUid != 0L) {
-                                        current.indexOfFirst { it.queueUid == row.queueUid }
-                                            .takeIf { it >= 0 } ?: index
-                                    } else {
-                                        index
-                                    }
-                                    dragging = true
-                                    draggingUid = row.queueUid
-                                    dragFrom = start
-                                    dragOffset = 0f
-                                },
-                                onDrag = { change, amount ->
-                                    change.consume()
-                                    dragOffset += amount.y
-                                    val info = listState.layoutInfo
-                                    val dragged = info.visibleItemsInfo.firstOrNull { it.index == dragFrom }
-                                    if (dragged != null) {
-                                        val center = dragged.offset + dragged.size / 2f + dragOffset
-                                        val edge = dragged.size.toFloat()
-                                        val overflow = when {
-                                            center < info.viewportStartOffset + edge ->
-                                                center - (info.viewportStartOffset + edge)
-                                            center > info.viewportEndOffset - edge ->
-                                                center - (info.viewportEndOffset - edge)
-                                            else -> 0f
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                down.consume()
+                                val current = latestQueue.value
+                                val start = if (row.queueUid != 0L) {
+                                    current.indexOfFirst { it.queueUid == row.queueUid }
+                                        .takeIf { it >= 0 } ?: index
+                                } else {
+                                    index
+                                }
+                                setDragging(true)
+                                draggingUid = row.queueUid
+                                dragFrom = start
+                                dragOffset = 0f
+                                val pointerId = down.id
+                                var completed = false
+                                try {
+                                    while (true) {
+                                        val event = awaitPointerEvent()
+                                        val change = event.changes.firstOrNull { it.id == pointerId } ?: break
+                                        if (change.changedToUp() || !change.pressed) {
+                                            change.consume()
+                                            completed = true
+                                            break
                                         }
-                                        if (overflow != 0f) {
-                                            scope.launch { listState.scrollBy(overflow) }
+                                        val amountY = change.positionChange().y
+                                        change.consume()
+                                        if (amountY != 0f) {
+                                            dragOffset += amountY
+                                            val info = listState.layoutInfo
+                                            val dragged = info.visibleItemsInfo.firstOrNull { it.index == dragFrom }
+                                            if (dragged != null) {
+                                                val center = dragged.offset + dragged.size / 2f + dragOffset
+                                                val edge = dragged.size.toFloat()
+                                                val overflow = when {
+                                                    center < info.viewportStartOffset + edge ->
+                                                        center - (info.viewportStartOffset + edge)
+                                                    center > info.viewportEndOffset - edge ->
+                                                        center - (info.viewportEndOffset - edge)
+                                                    else -> 0f
+                                                }
+                                                if (overflow != 0f) {
+                                                    scope.launch { listState.scrollBy(overflow) }
+                                                }
+                                            }
                                         }
                                     }
-                                },
-                                onDragEnd = {
-                                    val current = latestQueue.value
+                                } finally {
                                     val from = dragFrom
                                     val to = QueueRules.dropTarget(
                                         from,
                                         dragOffset,
                                         itemHeightPx,
-                                        current.lastIndex,
+                                        latestQueue.value.lastIndex,
                                     )
-                                    dragging = false
+                                    val latest = latestQueue.value
+                                    setDragging(false)
                                     draggingUid = 0L
                                     dragFrom = -1
                                     dragOffset = 0f
-                                    if (from in current.indices && to in current.indices && from != to) {
+                                    if (completed && from in latest.indices && to in latest.indices && from != to) {
                                         onMove(from, to)
                                     }
-                                },
-                                onDragCancel = {
-                                    dragging = false
-                                    draggingUid = 0L
-                                    dragFrom = -1
-                                    dragOffset = 0f
-                                },
-                            )
+                                }
+                            }
                         },
                     contentAlignment = Alignment.Center,
                 ) {
