@@ -247,6 +247,7 @@ fun LocalMusicApp(viewModel: PlayerViewModel, onPickFolder: () -> Unit) {
                     playing = player.isPlaying,
                     onOpen = { viewModel.open(Page.NowPlaying) },
                     onToggle = viewModel::toggle,
+                    onPrevious = viewModel::previous,
                     onNext = viewModel::next,
                 )
             }
@@ -826,6 +827,7 @@ private fun MiniPlayer(
     playing: Boolean,
     onOpen: () -> Unit,
     onToggle: () -> Unit,
+    onPrevious: () -> Unit,
     onNext: () -> Unit,
 ) {
     val s = LocalStrings.current
@@ -836,6 +838,9 @@ private fun MiniPlayer(
                 if (artist.isNotBlank()) {
                     Text(artist, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
+            }
+            IconButton(onClick = onPrevious) {
+                Icon(Icons.Filled.SkipPrevious, contentDescription = s.previous)
             }
             IconButton(onClick = onToggle) {
                 Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = if (playing) s.pause else s.play)
