@@ -1,0 +1,1 @@
+* Playback queue: tap × to remove a track, and drag ≡ to reorder tracks.
