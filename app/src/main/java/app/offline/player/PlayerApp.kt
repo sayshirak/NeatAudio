@@ -14,6 +14,7 @@ import app.offline.player.dsp.AudioEffectsPreferences
 import app.offline.player.i18n.LanguagePreferences
 import app.offline.player.playback.AUDIO_APE
 import app.offline.player.playback.PlaybackController
+import app.offline.player.ui.FallbackCoverPreferences
 import app.offline.player.ui.ThemePreferences
 
 class PlayerApp : Application() {
@@ -35,6 +36,7 @@ class AppGraph(context: Context) {
     val repository: LibraryRepository = LibraryRepository(appContext, database)
     val playback: PlaybackController = PlaybackController(appContext)
     val theme: ThemePreferences = ThemePreferences(appContext)
+    val fallbackCover: FallbackCoverPreferences = FallbackCoverPreferences(appContext)
     val language: LanguagePreferences = LanguagePreferences(appContext)
     val effects: AudioEffectsController = AudioEffectsController(AudioEffectsPreferences(appContext))
 }

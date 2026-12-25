@@ -138,6 +138,7 @@ fun LocalMusicApp(viewModel: PlayerViewModel, onPickFolder: () -> Unit) {
     val prompt by viewModel.prompt.collectAsStateWithLifecycle()
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     val themeId by viewModel.themeId.collectAsStateWithLifecycle()
+    val fallbackCoverStyle by viewModel.fallbackCoverStyle.collectAsStateWithLifecycle()
     val songs by viewModel.visibleSongs.collectAsStateWithLifecycle()
     val artists by viewModel.artistRows.collectAsStateWithLifecycle()
     val albums by viewModel.albumRows.collectAsStateWithLifecycle()
@@ -293,7 +294,7 @@ fun LocalMusicApp(viewModel: PlayerViewModel, onPickFolder: () -> Unit) {
                     rows = playlistRows,
                     selection = selection,
                 )
-                Page.Settings -> SettingsPage(viewModel, themeId, language)
+                Page.Settings -> SettingsPage(viewModel, themeId, language, fallbackCoverStyle)
                 Page.NowPlaying -> NowPlayingPage(viewModel)
                 Page.Equalizer -> EqualizerScreen(viewModel)
                 Page.EqPresets -> EqPresetScreen(viewModel)
@@ -966,7 +967,12 @@ private fun AddPlaylistDialog(title: String, playlists: List<Pair<Long, String>>
 }
 
 @Composable
-private fun SettingsPage(viewModel: PlayerViewModel, themeId: String, language: AppLanguage) {
+private fun SettingsPage(
+    viewModel: PlayerViewModel,
+    themeId: String,
+    language: AppLanguage,
+    fallbackCoverStyle: String,
+) {
     val s = LocalStrings.current
     val effects by viewModel.effects.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -1006,6 +1012,21 @@ private fun SettingsPage(viewModel: PlayerViewModel, themeId: String, language: 
                     if (selected) {
                         Icon(Icons.Filled.CheckCircle, contentDescription = s.currentTheme, tint = MaterialTheme.colorScheme.primary)
                     }
+                }
+            }
+        }
+        item { SettingsHeader(s.sectionFallbackCover, "fallbackCover" in open) { toggle("fallbackCover") } }
+        if ("fallbackCover" in open) {
+            item {
+                Text(
+                    s.fallbackCoverBody,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            items(FallbackCoverCatalog.all, key = { it.id }) { style ->
+                LanguageChoice(s.fallbackCoverName(style.id), fallbackCoverStyle == style.id) {
+                    viewModel.setFallbackCoverStyle(style.id)
                 }
             }
         }
@@ -1158,6 +1179,7 @@ private fun NowPlayingPage(viewModel: PlayerViewModel) {
     val player by viewModel.player.collectAsStateWithLifecycle()
     val track by viewModel.currentTrack.collectAsStateWithLifecycle()
     val art by viewModel.artwork.collectAsStateWithLifecycle()
+    val fallbackCoverStyle by viewModel.fallbackCoverStyle.collectAsStateWithLifecycle()
     var dragging by remember { mutableStateOf(false) }
     var drag by remember { mutableStateOf(0f) }
     var showQueue by remember { mutableStateOf(false) }
@@ -1181,10 +1203,11 @@ private fun NowPlayingPage(viewModel: PlayerViewModel) {
                     contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                 )
             } else {
-                Text(
-                    (track?.title ?: player.title).take(1).ifBlank { "♪" },
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                FallbackCoverArt(
+                    style = FallbackCoverCatalog.resolve(fallbackCoverStyle),
+                    glyph = fallbackCoverGlyph(track?.title ?: player.title),
+                    isPlaying = player.isPlaying,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }

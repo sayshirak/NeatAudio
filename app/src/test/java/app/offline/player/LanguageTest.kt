@@ -56,6 +56,10 @@ class LanguageTest {
             assertTrue(chinese.getValue("theme_${theme.id}").isNotBlank())
             assertTrue(english.getValue("theme_${theme.id}").isNotBlank())
         }
+        app.offline.player.ui.FallbackCoverCatalog.all.forEach { style ->
+            assertTrue(chinese.getValue("fallback_cover_${style.id}").isNotBlank())
+            assertTrue(english.getValue("fallback_cover_${style.id}").isNotBlank())
+        }
 
         assertEquals("净听", AppStrings.of(AppLanguage.ZH).appName)
         assertEquals("NeatAudio", AppStrings.of(AppLanguage.EN).appName)

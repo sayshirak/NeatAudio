@@ -71,6 +71,8 @@ class AppStrings(
     val createAndAdd: String get() = get("create_and_add")
     val createNew: String get() = get("create_new")
     val sectionAppearance: String get() = get("section_appearance")
+    val sectionFallbackCover: String get() = get("section_fallback_cover")
+    val fallbackCoverBody: String get() = get("fallback_cover_body")
     val sectionLanguage: String get() = get("section_language")
     val sectionLibrary: String get() = get("section_library")
     val sectionPlayback: String get() = get("section_playback")
@@ -155,6 +157,8 @@ class AppStrings(
     fun selectedCount(count: Int): String = get("selected_count").format(count)
 
     fun themeName(id: String): String = get("theme_$id")
+
+    fun fallbackCoverName(id: String): String = get("fallback_cover_$id")
 
     fun deletePlaylistBody(name: String): String = get("delete_playlist_body").format(name)
 
@@ -284,6 +288,11 @@ class AppStrings(
                 "create_and_add" to "创建并加入",
                 "create_new" to "新建",
                 "section_appearance" to "外观与背景主题",
+                "section_fallback_cover" to "无封面动效",
+                "fallback_cover_body" to "没有内嵌封面时，正在播放页会显示所选动效。有封面的曲子仍显示原图。",
+                "fallback_cover_vinyl" to "旋转黑胶唱片",
+                "fallback_cover_soundwave" to "极简声波律动",
+                "fallback_cover_gradient" to "流动渐变光晕",
                 "section_language" to "语言",
                 "section_library" to "曲库与文件夹",
                 "section_playback" to "播放与解码",
@@ -500,6 +509,11 @@ class AppStrings(
                 "create_and_add" to "Create and add",
                 "create_new" to "New",
                 "section_appearance" to "Appearance & Theme",
+                "section_fallback_cover" to "Fallback Cover",
+                "fallback_cover_body" to "When a track has no embedded artwork, Now Playing shows the selected animation. Tracks with artwork still show the original cover.",
+                "fallback_cover_vinyl" to "Spinning Vinyl",
+                "fallback_cover_soundwave" to "Minimalist Soundwave",
+                "fallback_cover_gradient" to "Flowing Gradient Glow",
                 "section_language" to "Language",
                 "section_library" to "Library & Folders",
                 "section_playback" to "Playback & Decoding",

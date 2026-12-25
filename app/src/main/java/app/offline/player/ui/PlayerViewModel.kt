@@ -79,6 +79,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = graph.repository
     private val playback = graph.playback
     private val themeStore = graph.theme
+    private val fallbackCoverStore = graph.fallbackCover
 
     private val queryFlow = MutableStateFlow("")
     private val tabFlow = MutableStateFlow(LibraryTab.Songs)
@@ -89,6 +90,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     private val artFlow = MutableStateFlow<ImageBitmap?>(null)
     private val selectionFlow = MutableStateFlow(SelectionState())
     private val themeFlow = MutableStateFlow(themeStore.read())
+    private val fallbackCoverFlow = MutableStateFlow(fallbackCoverStore.read())
     private val languageFlow = MutableStateFlow(graph.language.read())
     private val effectsFlow = MutableStateFlow(graph.effects.state())
 
@@ -103,6 +105,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     val player: StateFlow<PlayerUiState> = playback.state
     val selection: StateFlow<SelectionState> = selectionFlow
     val themeId: StateFlow<String> = themeFlow
+    val fallbackCoverStyle: StateFlow<String> = fallbackCoverFlow
     val language: StateFlow<AppLanguage> = languageFlow
     val effects: StateFlow<AudioEffectsState> = effectsFlow
 
@@ -208,6 +211,12 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         val resolved = ThemeCatalog.resolve(id)
         themeStore.write(resolved)
         themeFlow.value = resolved
+    }
+
+    fun setFallbackCoverStyle(id: String) {
+        val resolved = FallbackCoverCatalog.resolveId(id)
+        fallbackCoverStore.write(resolved)
+        fallbackCoverFlow.value = resolved
     }
 
     fun setEqEnabled(enabled: Boolean) {
