@@ -1,0 +1,3 @@
+* Queue: adding or playing tracks skips duplicates with the same file name, album, artist, and file size. Existing libraries are migrated, including CUE splits.
+* Playback modes are Repeat All (default), Repeat One, and Shuffle. Sequential was removed.
+* Repeat One: Next and Previous wrap at the start and end of the queue in the app, notification, lock screen, and headset controls.

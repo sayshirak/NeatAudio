@@ -4,7 +4,7 @@ English | [简体中文](README_zh-CN.md)
 
 A 100% offline, high-fidelity local music player for Android 8.0 and later. NeatAudio plays music only from folders you grant—no account, no cloud library, and no network access.
 
-- **Latest Release:** [GitHub Releases](https://github.com/sayshirak/NeatAudio/releases/latest) (currently **v1.0.9**)
+- **Latest Release:** [GitHub Releases](https://github.com/sayshirak/NeatAudio/releases/latest) (currently **v1.0.10**)
 - **License:** **GPL-3.0** (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE))
 - **Privacy Policy:** [`PRIVACY.md`](PRIVACY.md)
 
