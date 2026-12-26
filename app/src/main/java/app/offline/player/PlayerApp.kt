@@ -32,7 +32,9 @@ class PlayerApp : Application() {
 
 class AppGraph(context: Context) {
     private val appContext = context.applicationContext
-    val database: MusicDatabase = Room.databaseBuilder(appContext, MusicDatabase::class.java, "library.db").build()
+    val database: MusicDatabase = Room.databaseBuilder(appContext, MusicDatabase::class.java, "library.db")
+        .addMigrations(MusicDatabase.MIGRATION_1_2)
+        .build()
     val repository: LibraryRepository = LibraryRepository(appContext, database)
     val playback: PlaybackController = PlaybackController(appContext)
     val theme: ThemePreferences = ThemePreferences(appContext)

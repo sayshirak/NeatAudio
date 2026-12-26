@@ -3,7 +3,6 @@ package app.offline.player.playback
 import androidx.media3.common.Player
 
 enum class PlayMode {
-    SEQUENTIAL,
     REPEAT_ALL,
     REPEAT_ONE,
     SHUFFLE,
@@ -11,33 +10,35 @@ enum class PlayMode {
 
     fun next(): PlayMode = entries[(ordinal + 1) % entries.size]
 
+    fun shuffleEnabled(): Boolean = this == SHUFFLE
+
+    fun media3RepeatMode(): Int = when (this) {
+        REPEAT_ONE -> Player.REPEAT_MODE_ONE
+        REPEAT_ALL, SHUFFLE -> Player.REPEAT_MODE_ALL
+    }
+
     fun applyTo(player: Player) {
-        when (this) {
-            SEQUENTIAL -> {
-                player.shuffleModeEnabled = false
-                player.repeatMode = Player.REPEAT_MODE_OFF
-            }
-            REPEAT_ALL -> {
-                player.shuffleModeEnabled = false
-                player.repeatMode = Player.REPEAT_MODE_ALL
-            }
-            REPEAT_ONE -> {
-                player.shuffleModeEnabled = false
-                player.repeatMode = Player.REPEAT_MODE_ONE
-            }
-            SHUFFLE -> {
-                player.repeatMode = Player.REPEAT_MODE_ALL
-                player.shuffleModeEnabled = true
-            }
+        player.shuffleModeEnabled = false
+        player.repeatMode = media3RepeatMode()
+        if (this == SHUFFLE) {
+            player.shuffleModeEnabled = true
         }
     }
 
     companion object {
+        val DEFAULT: PlayMode = REPEAT_ALL
+
         fun fromPlayer(shuffle: Boolean, repeatMode: Int): PlayMode = when {
             shuffle -> SHUFFLE
             repeatMode == Player.REPEAT_MODE_ONE -> REPEAT_ONE
-            repeatMode == Player.REPEAT_MODE_ALL -> REPEAT_ALL
-            else -> SEQUENTIAL
+            else -> REPEAT_ALL
+        }
+
+        fun fromStored(value: String?): PlayMode = when (value) {
+            REPEAT_ONE.name -> REPEAT_ONE
+            SHUFFLE.name -> SHUFFLE
+            REPEAT_ALL.name -> REPEAT_ALL
+            else -> DEFAULT
         }
     }
 }

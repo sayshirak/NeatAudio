@@ -8,6 +8,12 @@ import app.offline.player.data.TrackEntity
 import java.util.concurrent.atomic.AtomicLong
 
 internal const val QUEUE_UID_EXTRA = "neataudio.queue_uid"
+internal const val QUEUE_FILE_NAME_EXTRA = "neataudio.queue_file_name"
+internal const val QUEUE_ALBUM_EXTRA = "neataudio.queue_album"
+internal const val QUEUE_ARTIST_EXTRA = "neataudio.queue_artist"
+internal const val QUEUE_FILE_SIZE_EXTRA = "neataudio.queue_file_size"
+internal const val QUEUE_CUE_START_EXTRA = "neataudio.queue_cue_start"
+internal const val QUEUE_TRACK_ID_EXTRA = "neataudio.queue_track_id"
 
 private val queueUidSeq = AtomicLong(1L)
 
@@ -19,8 +25,31 @@ internal fun MediaItem.queueUid(): Long {
     return requestMetadata.extras?.getLong(QUEUE_UID_EXTRA, 0L) ?: 0L
 }
 
+internal fun MediaItem.queueDedupeKey(): QueueDedupeKey? {
+    val extras = mediaMetadata.extras ?: requestMetadata.extras ?: return null
+    if (!extras.containsKey(QUEUE_FILE_NAME_EXTRA)) return null
+    val fileSize = extras.getLong(QUEUE_FILE_SIZE_EXTRA, 0L)
+    val trackId = extras.getLong(QUEUE_TRACK_ID_EXTRA, mediaId.toLongOrNull() ?: 0L)
+    return QueueDedupeKey(
+        fileName = extras.getString(QUEUE_FILE_NAME_EXTRA).orEmpty(),
+        album = extras.getString(QUEUE_ALBUM_EXTRA).orEmpty(),
+        artist = extras.getString(QUEUE_ARTIST_EXTRA).orEmpty(),
+        fileSize = fileSize,
+        cueStartMs = extras.getLong(QUEUE_CUE_START_EXTRA, -1L),
+        unknownSizeId = if (fileSize > 0L) 0L else trackId,
+    )
+}
+
 fun TrackEntity.toMediaItem(): MediaItem {
-    val extras = Bundle().apply { putLong(QUEUE_UID_EXTRA, nextQueueUid()) }
+    val extras = Bundle().apply {
+        putLong(QUEUE_UID_EXTRA, nextQueueUid())
+        putString(QUEUE_FILE_NAME_EXTRA, fileName)
+        putString(QUEUE_ALBUM_EXTRA, album)
+        putString(QUEUE_ARTIST_EXTRA, artist)
+        putLong(QUEUE_FILE_SIZE_EXTRA, fileSize)
+        putLong(QUEUE_CUE_START_EXTRA, cueStartMs ?: -1L)
+        putLong(QUEUE_TRACK_ID_EXTRA, id)
+    }
     val metadata = MediaMetadata.Builder()
         .setTitle(title)
         .setArtist(artist.ifBlank { null })

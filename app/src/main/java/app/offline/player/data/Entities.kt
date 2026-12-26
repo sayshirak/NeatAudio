@@ -1,5 +1,6 @@
 package app.offline.player.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -38,6 +39,8 @@ data class TrackEntity(
     val sourceUri: String,
     val relativePath: String,
     val fileName: String,
+    @ColumnInfo(defaultValue = "0")
+    val fileSize: Long = 0,
     val title: String,
     val artist: String,
     val album: String,

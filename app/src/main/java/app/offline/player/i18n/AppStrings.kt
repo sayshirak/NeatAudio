@@ -111,7 +111,6 @@ class AppStrings(
     val cannotCreatePlaylist: String get() = get("cannot_create_playlist")
     val cannotRename: String get() = get("cannot_rename")
     val playlistNameEmpty: String get() = get("playlist_name_empty")
-    val modeSequential: String get() = get("mode_sequential")
     val modeRepeatAll: String get() = get("mode_repeat_all")
     val modeRepeatOne: String get() = get("mode_repeat_one")
     val modeShuffle: String get() = get("mode_shuffle")
@@ -336,7 +335,6 @@ class AppStrings(
                 "cannot_create_playlist" to "无法创建歌单",
                 "cannot_rename" to "无法重命名",
                 "playlist_name_empty" to "歌单名称不能为空",
-                "mode_sequential" to "顺序播放",
                 "mode_repeat_all" to "列表循环",
                 "mode_repeat_one" to "单曲循环",
                 "mode_shuffle" to "随机播放",
@@ -557,7 +555,6 @@ class AppStrings(
                 "cannot_create_playlist" to "Couldn’t create the playlist",
                 "cannot_rename" to "Couldn’t rename the playlist",
                 "playlist_name_empty" to "Playlist name can’t be empty",
-                "mode_sequential" to "In order",
                 "mode_repeat_all" to "Repeat all",
                 "mode_repeat_one" to "Repeat one",
                 "mode_shuffle" to "Shuffle",

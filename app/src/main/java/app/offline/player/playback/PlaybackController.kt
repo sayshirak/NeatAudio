@@ -37,7 +37,7 @@ data class PlayerUiState(
     val isPlaying: Boolean = false,
     val positionMs: Long = 0,
     val durationMs: Long = 0,
-    val mode: PlayMode = PlayMode.SEQUENTIAL,
+    val mode: PlayMode = PlayMode.DEFAULT,
     val queue: List<QueueRow> = emptyList(),
     val queueIndex: Int = 0,
 )
@@ -81,10 +81,11 @@ class PlaybackController(context: Context) {
 
     fun play(queue: List<TrackEntity>, startId: Long) {
         val playable = queue.filter { !it.missing }
-        val index = playable.indexOfFirst { it.id == startId }
+        val unique = QueueRules.uniqueTracks(playable)
+        val index = QueueRules.indexAfterDedupe(playable, unique, startId)
         if (index < 0) return
         val current = controller ?: return
-        current.setMediaItems(playable.map { it.toMediaItem() }, index, 0L)
+        current.setMediaItems(unique.map { it.toMediaItem() }, index, 0L)
         current.prepare()
         current.play()
     }
@@ -94,11 +95,20 @@ class PlaybackController(context: Context) {
         if (playable.isEmpty()) return 0
         val current = controller ?: return 0
         if (current.mediaItemCount == 0) {
-            play(playable, playable.first().id)
-            return playable.size
+            val unique = QueueRules.uniqueTracks(playable)
+            if (unique.isEmpty()) return 0
+            play(unique, unique.first().id)
+            return unique.size
         }
-        current.addMediaItems(playable.map { it.toMediaItem() })
-        return playable.size
+        val existingKeys = buildList {
+            for (index in 0 until current.mediaItemCount) {
+                current.getMediaItemAt(index).queueDedupeKey()?.let(::add)
+            }
+        }
+        val toAdd = QueueRules.unseenAgainstKeys(existingKeys, playable)
+        if (toAdd.isEmpty()) return 0
+        current.addMediaItems(toAdd.map { it.toMediaItem() })
+        return toAdd.size
     }
 
     fun toggle() {

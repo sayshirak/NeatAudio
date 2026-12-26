@@ -115,7 +115,6 @@ private fun tabLabel(tab: LibraryTab, strings: AppStrings): String = when (tab) 
 }
 
 private fun modeLabel(mode: PlayMode, strings: AppStrings): String = when (mode) {
-    PlayMode.SEQUENTIAL -> strings.modeSequential
     PlayMode.REPEAT_ALL -> strings.modeRepeatAll
     PlayMode.REPEAT_ONE -> strings.modeRepeatOne
     PlayMode.SHUFFLE -> strings.modeShuffle

@@ -74,6 +74,7 @@ class PlaybackService : MediaSessionService() {
             .setSkipSilenceEnabled(false)
             .build()
         exoPlayer.addListener(playerListener)
+        PlayMode.DEFAULT.applyTo(exoPlayer)
         player = exoPlayer
         val launch = Intent(this, app.offline.player.MainActivity::class.java)
         val pending = android.app.PendingIntent.getActivity(
@@ -118,16 +119,35 @@ class PlaybackService : MediaSessionService() {
 
     private suspend fun restore(exoPlayer: ExoPlayer) {
         val graph = (application as PlayerApp).graph
-        val saved = graph.repository.loadQueue() ?: return
+        val saved = graph.repository.loadQueue()
+        if (saved == null) {
+            PlayMode.DEFAULT.applyTo(exoPlayer)
+            return
+        }
         val known = graph.repository.tracksByIds(saved.ids).filter { !it.missing }
         val clean = PlaybackRules.sanitize(saved, known.map { it.id }.toSet())
-        if (clean.ids.isEmpty()) return
+        val mode = PlayMode.fromStored(clean.mode)
+        if (clean.ids.isEmpty()) {
+            mode.applyTo(exoPlayer)
+            return
+        }
         val byId = known.associateBy { it.id }
-        val tracks = clean.ids.mapNotNull { byId[it] }
-        if (tracks.isEmpty()) return
-        val index = clean.index.coerceIn(0, tracks.lastIndex)
-        val position = clean.positionMs.coerceAtLeast(0L)
-        val mode = runCatching { PlayMode.valueOf(clean.mode) }.getOrDefault(PlayMode.SEQUENTIAL)
+        val ordered = clean.ids.mapNotNull { byId[it] }
+        val tracks = QueueRules.uniqueTracks(ordered)
+        if (tracks.isEmpty()) {
+            mode.applyTo(exoPlayer)
+            return
+        }
+        val current = ordered.getOrNull(clean.index)
+        val index = if (current != null) {
+            QueueRules.indexAfterDedupe(ordered, tracks, current.id).let { resolved ->
+                if (resolved >= 0) resolved else 0
+            }
+        } else {
+            0
+        }
+        val keptCurrent = current != null && tracks.getOrNull(index)?.id == current.id
+        val position = if (keptCurrent) clean.positionMs.coerceAtLeast(0L) else 0L
         applyQueue(exoPlayer, tracks, index, position, mode, play = false)
         latest = clean.copy(ids = tracks.map { it.id }, index = index, positionMs = position, mode = mode.name)
     }
