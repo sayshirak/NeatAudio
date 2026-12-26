@@ -76,6 +76,7 @@ class PlaybackService : MediaSessionService() {
         exoPlayer.addListener(playerListener)
         PlayMode.DEFAULT.applyTo(exoPlayer)
         player = exoPlayer
+        val sessionPlayer = RepeatOneSkipPlayer(exoPlayer)
         val launch = Intent(this, app.offline.player.MainActivity::class.java)
         val pending = android.app.PendingIntent.getActivity(
             this,
@@ -83,7 +84,7 @@ class PlaybackService : MediaSessionService() {
             launch,
             android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaSession.Builder(this, exoPlayer)
+        session = MediaSession.Builder(this, sessionPlayer)
             .setSessionActivity(pending)
             .build()
         runBlocking { restore(exoPlayer) }

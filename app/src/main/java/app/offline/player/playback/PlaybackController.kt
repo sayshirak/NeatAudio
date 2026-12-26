@@ -117,12 +117,40 @@ class PlaybackController(context: Context) {
     }
 
     fun next() {
-        controller?.seekToNextMediaItem()
+        val current = controller ?: return
+        if (repeatOneActive(current)) {
+            seekManual(current, RepeatOneNavigation.next(current.mediaItemCount, current.currentMediaItemIndex))
+            return
+        }
+        current.seekToNextMediaItem()
     }
 
     fun previous() {
         val current = controller ?: return
-        if (current.currentPosition > 3_000) current.seekTo(0) else current.seekToPreviousMediaItem()
+        if (repeatOneActive(current)) {
+            seekManual(
+                current,
+                RepeatOneNavigation.previous(
+                    count = current.mediaItemCount,
+                    currentIndex = current.currentMediaItemIndex,
+                    positionMs = current.currentPosition,
+                ),
+            )
+            return
+        }
+        if (current.currentPosition > RepeatOneNavigation.PREVIOUS_RESTART_MS) {
+            current.seekTo(0)
+        } else {
+            current.seekToPreviousMediaItem()
+        }
+    }
+
+    private fun repeatOneActive(player: Player): Boolean =
+        PlayMode.fromPlayer(player.shuffleModeEnabled, player.repeatMode) == PlayMode.REPEAT_ONE
+
+    private fun seekManual(player: Player, target: ManualNavigation?) {
+        if (target == null) return
+        player.seekTo(target.index, target.positionMs)
     }
 
     fun seekTo(positionMs: Long) {
